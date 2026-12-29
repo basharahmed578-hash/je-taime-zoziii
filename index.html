@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="zoziii 💗">
+<title>zoziii 💗</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#ffc2dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Fira Code','Courier New',monospace;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="قلوب وكود بينك نازل زي المطر"></canvas>
+<main><h1 dir="ltr">Je t’aime, zoziii</h1></main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const chars=['♥','♥','♥','<','3','0','1','{','}',';'];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,g,cols,rows,mask,cells,heads,shift=0,bursts=[];
+const pick=()=>chars[Math.random()*chars.length|0];
+function resize(){
+  const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;
+  c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  const fs=Math.min(W/6.2,150);g=Math.max(5,Math.round(fs/11));
+  cols=Math.ceil(W/g);rows=Math.ceil(H/g);
+  const m=document.createElement('canvas'),k=m.getContext('2d');m.width=cols;m.height=rows;
+  k.font=`600 ${fs/g}px 'Fira Code',monospace`;k.textAlign='center';k.textBaseline='middle';
+  k.fillText('Je t’aime,',cols/2,rows/2-fs*.65/g);k.fillText('zoziii',cols/2,rows/2+fs*.65/g);
+  const a=k.getImageData(0,0,cols,rows).data;
+  mask=Array.from({length:cols*rows},(_,i)=>a[i*4+3]>110);
+  cells=Array.from({length:cols*rows},pick);
+  heads=Array.from({length:cols},()=>({y:Math.random()*rows,v:.6+Math.random()}));
+  draw();
+}
+function draw(){
+  x.clearRect(0,0,W,H);
+  x.font=`600 ${g*1.45}px 'Fira Code',monospace`;x.textAlign='center';x.textBaseline='top';
+  for(let i=0;i<cols;i++){
+    const h=heads[i],loop=rows+24;
+    for(let r=0;r<rows;r++){
+      const src=((r-shift)%rows+rows)%rows*cols+i;
+      const dist=((Math.floor(h.y)-r)%loop+loop)%loop;
+      const trail=dist<24?1-dist/24:0;
+      const on=mask[src];
+      x.globalAlpha=on?.75+.25*trail:.08+.6*trail;
+      x.fillStyle=dist===0?'#fff':on?'#ffb8d6':'#ff2d87';
+      x.fillText(cells[src],i*g+g/2,r*g);
+    }
+    if(!still)h.y+=h.v;
+  }
+  bursts=bursts.filter(h=>h.life>0);
+  x.font="600 24px 'Fira Code',monospace";x.fillStyle='#ff85b8';
+  for(const h of bursts){
+    x.globalAlpha=Math.max(h.life,0);x.fillText('<3',h.x,h.y);
+    h.x+=h.dx;h.y+=h.dy;h.dy+=.5;h.life-=.05;
+  }
+  x.globalAlpha=1;
+}
+c.addEventListener('pointerdown',e=>{
+  if(still)return;
+  for(let i=0;i<14&&bursts.length<200;i++)
+    bursts.push({x:e.clientX,y:e.clientY,dx:Math.random()*16-8,dy:Math.random()*16-12,life:1});
+});
+addEventListener('resize',resize);
+resize();
+document.fonts.load("600 40px 'Fira Code'").then(resize).catch(()=>{});
+let last=0;
+if(!still)requestAnimationFrame(function loop(t){if(t-last>80){last=t;shift=(shift+1)%rows;draw()}requestAnimationFrame(loop)});
+</script>
+</body>
+</html>
